@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agra Traffic Alert - स्थानीय ट्रैफिक गाइड</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: slideDown 0.6s ease;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+        
+        .tab-btn {
+            padding: 12px 25px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .tab-btn.active {
+            background: white;
+            color: #667eea;
+        }
+        
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .main-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            animation: slideUp 0.6s ease;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .input-section {
+            margin-bottom: 20px;
+        }
+        
+        .input-section label {
+            display: block;
+            font-size: 1em;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        select {
+            width: 100%;
+            padding: 12px;
+            font-size: 1em;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        select:hover {
+            border-color: #764ba2;
+            box-shadow: 0 0 8px rgba(102, 126, 234, 0.3);
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 12px rgba(102, 126, 234, 0.5);
+        }
+        
+        .route-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 600px) {
+            .route-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            font-size: 1.1em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-top: 15px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .results {
+            margin-top: 30px;
+        }
+        
+        .location-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-left: 5px solid #667eea;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .location-card.high-traffic {
+            border-left-color: #ff6b6b;
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe0e0 100%);
+        }
+        
+        .location-card.medium-traffic {
+            border-left-color: #ffd43b;
+            background: linear-gradient(135deg, #fffbf0 0%, #fff3cd 100%);
+        }
+        
+        .location-card.low-traffic {
+            border-left-color: #51cf66;
+            background: linear-gradient(135deg, #f1f9f1 0%, #d4edda 100%);
+        }
+        
+        .location-name {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .traffic-status {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.95em;
+            margin-bottom: 10px;
+        }
+        
+        .status-high {
+            background: #ff6b6b;
+            color: white;
+        }
+        
+        .status-medium {
+            background: #ffd43b;
+            color: #333;
+        }
+        
+        .status-low {
+            background: #51cf66;
+            color: white;
+        }
+        
+        .traffic-info {
+            color: #555;
+            line-height: 1.6;
+            margin-top: 10px;
+        }
+        
+        .tips {
+            background: #e7f5ff;
+            border-left: 4px solid #1971c2;
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: 10px;
+            color: #0c4a6e;
+            font-size: 0.95em;
+        }
+        
+        .route-card {
+            background: linear-gradient(135deg, #e0f7ff 0%, #b3e5fc 100%);
+            border: 2px solid #0288d1;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .route-card.best {
+            background: linear-gradient(135deg, #c8e6c9 0%, #a5d6a7 100%);
+            border: 3px solid #2e7d32;
+            box-shadow: 0 5px 20px rgba(46, 125, 50, 0.3);
+        }
+        
+        .route-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .route-name {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .best-badge {
+            background: #2e7d32;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .route-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        @media (max-width: 600px) {
+            .route-details {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .detail-item {
+            background: rgba(255,255,255,0.7);
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        
+        .detail-label {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .detail-value {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .route-description {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        
+        .emoji {
+            font-size: 1.5em;
+            margin-right: 8px;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        /* Light Animations */
+        @keyframes glow {
+            0%, 100% {
+                box-shadow: 0 0 10px rgba(102, 126, 234, 0.5), inset 0 0 10px rgba(255,255,255,0.3);
+            }
+            50% {
+                box-shadow: 0 0 25px rgba(102, 126, 234, 0.8), inset 0 0 15px rgba(255,255,255,0.5);
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.05);
+                opacity: 0.8;
+            }
+        }
+        
+        @keyframes lightFlash {
+            0%, 100% {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            }
+            50% {
+                background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            }
+        }
+        
+        @keyframes neonBorder {
+            0%, 100% {
+                border-color: #667eea;
+                box-shadow: 0 0 10px rgba(102, 126, 234, 0.5), inset 0 0 10px rgba(102, 126, 234, 0.2);
+            }
+            50% {
+                border-color: #764ba2;
+                box-shadow: 0 0 20px rgba(118, 75, 162, 0.8), inset 0 0 15px rgba(118, 75, 162, 0.3);
+            }
+        }
+        
+        @keyframes shimmer {
+            0% {
+                background-position: -1000px 0;
+            }
+            100% {
+                background-position: 1000px 0;
+            }
+        }
+        
+        @keyframes floating {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+        
+        @keyframes trafficLightBlink {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.6;
+            }
+        }
+        
+        header {
+            animation: slideDown 0.6s ease, floating 3s ease-in-out infinite;
+        }
+        
+        header h1 {
+            animation: glow 2s ease-in-out infinite;
+        }
+        
+        .main-card {
+            animation: slideUp 0.6s ease, glow 3s ease-in-out infinite;
+        }
+        
+        button {
+            animation: lightFlash 3s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        select {
+            animation: neonBorder 2s ease-in-out infinite;
+        }
+        
+        .location-card {
+            animation: fadeIn 0.5s ease, pulse 2s ease-in-out infinite;
+        }
+        
+        .traffic-status {
+            animation: trafficLightBlink 1s ease-in-out infinite;
+        }
+        
+        .route-card {
+            animation: fadeIn 0.5s ease, glow 2.5s ease-in-out infinite;
+        }
+        
+        .route-card.best {
+            animation: fadeIn 0.5s ease, neonBorder 1.5s ease-in-out infinite;
+            box-shadow: 0 0 20px rgba(46, 125, 50, 0.6);
+        }
+        
+        .best-badge {
+            animation: trafficLightBlink 0.8s ease-in-out infinite;
+            box-shadow: 0 0 10px rgba(46, 125, 50, 0.8);
+        }
+        
+        .tabs {
+            animation: slideDown 0.8s ease;
+        }
+        
+        .tab-btn {
+            transition: all 0.3s;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .tab-btn:hover {
+            animation: glow 1s ease-in-out infinite;
+        }
+        
+        .tab-btn.active {
+            animation: lightFlash 1.5s ease-in-out infinite;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* Traffic Light Animations */
+        .traffic-light-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 15px;
+        }
+        
+        .traffic-light {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #222;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            min-width: 70px;
+            animation: trafficBoxRotate 3s ease-in-out infinite;
+        }
+        
+        .light {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            transition: all 0.3s;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5) inset;
+            position: relative;
+        }
+        
+        .red-light {
+            background: #999;
+        }
+        
+        .yellow-light {
+            background: #999;
+        }
+        
+        .green-light {
+            background: #999;
+        }
+        
+        /* Red Traffic Light - High Traffic */
+        .traffic-light.red .red-light {
+            animation: redGlow 0.8s ease-in-out infinite, redFlash 0.8s ease-in-out infinite;
+            background: #ff6b6b;
+            box-shadow: 0 0 20px #ff6b6b, inset 0 0 10px rgba(255,107,107,0.5);
+        }
+        
+        /* Yellow Traffic Light - Medium Traffic */
+        .traffic-light.yellow .yellow-light {
+            animation: yellowGlow 1s ease-in-out infinite, yellowPulse 1s ease-in-out infinite;
+            background: #ffd43b;
+            box-shadow: 0 0 20px #ffd43b, inset 0 0 10px rgba(255,212,59,0.5);
+        }
+        
+        /* Green Traffic Light - Low Traffic */
+        .traffic-light.green .green-light {
+            animation: greenGlow 1.2s ease-in-out infinite, greenBreathe 1.2s ease-in-out infinite;
+            background: #51cf66;
+            box-shadow: 0 0 20px #51cf66, inset 0 0 10px rgba(81,207,102,0.5);
+        }
+        
+        @keyframes redGlow {
+            0%, 100% {
+                box-shadow: 0 0 20px #ff6b6b, inset 0 0 10px rgba(255,107,107,0.5);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 40px #ff6b6b, 0 0 60px #ff6b6b, inset 0 0 15px rgba(255,107,107,0.8);
+                transform: scale(1.08);
+            }
+        }
+        
+        @keyframes redFlash {
+            0%, 10%, 100% {
+                opacity: 1;
+            }
+            5% {
+                opacity: 0.5;
+            }
+        }
+        
+        @keyframes yellowGlow {
+            0%, 100% {
+                box-shadow: 0 0 20px #ffd43b, inset 0 0 10px rgba(255,212,59,0.5);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 40px #ffd43b, 0 0 60px #ffd43b, inset 0 0 15px rgba(255,212,59,0.8);
+                transform: scale(1.06);
+            }
+        }
+        
+        @keyframes yellowPulse {
+            0%, 100% {
+                filter: brightness(1);
+            }
+            50% {
+                filter: brightness(1.3);
+            }
+        }
+        
+        @keyframes greenGlow {
+            0%, 100% {
+                box-shadow: 0 0 20px #51cf66, inset 0 0 10px rgba(81,207,102,0.5);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 40px #51cf66, 0 0 60px #51cf66, inset 0 0 15px rgba(81,207,102,0.8);
+                transform: scale(1.04);
+            }
+        }
+        
+        @keyframes greenBreathe {
+            0%, 100% {
+                filter: brightness(1);
+                opacity: 1;
+            }
+            50% {
+                filter: brightness(1.2);
+                opacity: 0.9;
+            }
+        }
+        
+        @keyframes trafficBoxRotate {
+            0%, 100% {
+                transform: rotateY(0deg) translateZ(0);
+            }
+            50% {
+                transform: rotateY(5deg) translateZ(10px);
+            }
+        }
+        
+        /* Light Rays Animation */
+        .light::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 200%;
+            height: 200%;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+        }
+        
+        .traffic-light.red .red-light::after {
+            background: radial-gradient(circle, rgba(255,107,107,0.4) 0%, transparent 70%);
+            animation: lightRayRed 0.8s ease-in-out infinite;
+        }
+        
+        .traffic-light.yellow .yellow-light::after {
+            background: radial-gradient(circle, rgba(255,212,59,0.4) 0%, transparent 70%);
+            animation: lightRayYellow 1s ease-in-out infinite;
+        }
+        
+        .traffic-light.green .green-light::after {
+            background: radial-gradient(circle, rgba(81,207,102,0.4) 0%, transparent 70%);
+            animation: lightRayGreen 1.2s ease-in-out infinite;
+        }
+        
+        @keyframes lightRayRed {
+            0%, 100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 0.8;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.5);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes lightRayYellow {
+            0%, 100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 0.8;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.4);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes lightRayGreen {
+            0%, 100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 0.8;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.3);
+                opacity: 0;
+            }
+        }
+        
+        .traffic-label {
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9em;
+            color: white;
+            margin-top: 5px;
+        }
+        
+        .alert-banner {
+            background: linear-gradient(90deg, #ff6b6b 0%, #ff8787 50%, #ff6b6b 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 700;
+            margin: 20px 0;
+            animation: alertPulse 1s ease-in-out infinite;
+            box-shadow: 0 0 20px rgba(255,107,107,0.6);
+        }
+        
+        .alert-banner.warning {
+            background: linear-gradient(90deg, #ffd43b 0%, #ffe066 50%, #ffd43b 100%);
+            box-shadow: 0 0 20px rgba(255,212,59,0.6);
+        }
+        
+        .alert-banner.success {
+            background: linear-gradient(90deg, #51cf66 0%, #69db7c 50%, #51cf66 100%);
+            box-shadow: 0 0 20px rgba(81,207,102,0.6);
+        }
+        
+        @keyframes alertPulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.02);
+                opacity: 0.9;
+            }
+        }
+        
+        .traffic-icon {
+            font-size: 2em;
+            animation: bounce 1s ease-in-out infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+        
+        .no-results {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-size: 1.1em;
+        }
+        
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚦 Agra Traffic Alert</h1>
+            <p>आगरा का स्थानीय ट्रैफिक गाइड</p>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('traffic')">📍 ट्रैफिक अलर्ट</button>
+            <button class="tab-btn" onclick="switchTab('route')">🗺️ Best Route</button>
+        </div>
+        
+        <!-- TAB 1: Traffic Alert -->
+        <div id="traffic" class="tab-content active">
+            <div class="main-card">
+                <div class="input-section">
+                    <label for="timeSelect">समय चुनें (Choose Time):</label>
+                    <select id="timeSelect">
+                        <option value="">-- समय चुनें --</option>
+                        <option value="morning">सुबह 6-9 AM</option>
+                        <option value="late-morning">देर सुबह 9-11 AM</option>
+                        <option value="noon">दोपहर 11 AM-2 PM</option>
+                        <option value="afternoon">दोपहर बाद 2-5 PM</option>
+                        <option value="evening">शाम 5-8 PM</option>
+                        <option value="night">रात 8 PM-10 PM</option>
+                    </select>
+                </div>
+                
+                <div class="input-section">
+                    <label for="locationSelect">इलाका चुनें (Choose Area):</label>
+                    <select id="locationSelect">
+                        <option value="">-- सभी इलाके --</option>
+                        <option value="taj-mahal">ताजमहल एरिया</option>
+                        <option value="sadar-bazar">सदर बाज़ार</option>
+                        <option value="idgah">इदगाह एरिया</option>
+                        <option value="fatehabad">फतेहाबाद रोड</option>
+                        <option value="cantonment">कैंटोनमेंट एरिया</option>
+                        <option value="dharmapuri">धर्मपुरी रोड</option>
+                    </select>
+                </div>
+                
+                <button onclick="getTrafficAlert()">🔍 ट्रैफिक अलर्ट चेक करें</button>
+            </div>
+            
+            <div class="main-card results" id="trafficResults"></div>
+        </div>
+        
+        <!-- TAB 2: Best Route -->
+        <div id="route" class="tab-content">
+            <div class="main-card">
+                <div class="route-row">
+                    <div class="input-section">
+                        <label for="fromLocation">कहाँ से? (From):</label>
+                        <select id="fromLocation">
+                            <option value="">-- शुरुआत का बिंदु चुनें --</option>
+                            <option value="taj-mahal">🕌 ताजमहल</option>
+                            <option value="sadar-bazar">🏪 सदर बाज़ार</option>
+                            <option value="idgah">🛕 इदगाह</option>
+                            <option value="fatehabad">🛣️ फतेहाबाद</option>
+                            <option value="cantonment">🎖️ कैंटोनमेंट</option>
+                            <option value="dharmapuri">🚦 धर्मपुरी</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-section">
+                        <label for="toLocation">कहाँ जाना है? (To):</label>
+                        <select id="toLocation">
+                            <option value="">-- गंतव्य चुनें --</option>
+                            <option value="taj-mahal">🕌 ताजमहल</option>
+                            <option value="sadar-bazar">🏪 सदर बाज़ार</option>
+                            <option value="idgah">🛕 इदगाह</option>
+                            <option value="fatehabad">🛣️ फतेहाबाद</option>
+                            <option value="cantonment">🎖️ कैंटोनमेंट</option>
+                            <option value="dharmapuri">🚦 धर्मपुरी</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="input-section">
+                    <label for="routeTime">समय चुनें (Choose Time):</label>
+                    <select id="routeTime">
+                        <option value="">-- समय चुनें --</option>
+                        <option value="morning">सुबह 6-9 AM</option>
+                        <option value="late-morning">देर सुबह 9-11 AM</option>
+                        <option value="noon">दोपहर 11 AM-2 PM</option>
+                        <option value="afternoon">दोपहर बाद 2-5 PM</option>
+                        <option value="evening">शाम 5-8 PM</option>
+                        <option value="night">रात 8 PM-10 PM</option>
+                    </select>
+                </div>
+                
+                <button onclick="getBestRoute()">🗺️ Best Route खोजें</button>
+            </div>
+            
+            <div class="main-card results" id="routeResults"></div>
+        </div>
+        
+        <div class="footer">
+            <p>💡 Local Knowledge से बनाया गया Agra का पहला Smart Traffic Guide</p>
+        </div>
+    </div>
+    
+    <script>
+        function switchTab(tabName) {
+            const contents = document.querySelectorAll('.tab-content');
+            const buttons = document.querySelectorAll('.tab-btn');
+            
+            contents.forEach(c => c.classList.remove('active'));
+            buttons.forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // DATA STRUCTURE - HOW TO ADD DATA
+        // ================================
+        // trafficData[time][location] = {
+        //   name: 'Emoji + Location Name (Hindi)',
+        //   level: 'high' / 'medium' / 'low',
+        //   status: 'Traffic Level (Hindi)',
+        //   info: 'Description (Hindi)',
+        //   tips: 'Suggestion (Hindi)'
+        // }
+        
+        // EXAMPLE: अगर नया data add करना है तो ऐसे करो:
+        // 'morning': {
+        //   'new-place': { 
+        //     name: '🏢 नई जगह',
+        //     level: 'low',
+        //     status: 'हल्का ट्रैफिक',
+        //     info: 'सुबह यहाँ कम भीड़ होती है।',
+        //     tips: '💡 सलाह: यहाँ से निकलना सुरक्षित है।'
+        //   }
+        // }
+        
+        const trafficData = {
+            'morning': {
+                'taj-mahal': { name: '🕌 ताजमहल एरिया', level: 'high', status: 'भारी ट्रैफिक', info: 'सुबह 6-9 AM में इस इलाके में पर्यटकों की भीड़ बहुत अधिक होती है।', tips: '💡 सलाह: Bypass Road या West Gate से जाएँ।' },
+                'sadar-bazar': { name: '🏪 सदर बाज़ार', level: 'high', status: 'भारी ट्रैफिक', info: 'सुबह की खुदरा दुकानों की भीड़ और टेम्पो।', tips: '💡 सलाह: 7 AM से पहले निकल जाएँ।' },
+                'idgah': { name: '🛕 इदगाह एरिया', level: 'medium', status: 'मध्यम ट्रैफिक', info: 'सुबह के समय सामान्य ट्रैफिक।', tips: '💡 सलाह: स्कूल का समय ध्यान में रखें।' },
+                'fatehabad': { name: '🛣️ फतेहाबाद रोड', level: 'low', status: 'हल्का ट्रैफिक', info: 'सुबह इस रोड पर ट्रैफिक कम होता है।', tips: '💡 सलाह: ताजमहल जाने के लिए अच्छा रूट।' },
+                'cantonment': { name: '🎖️ कैंटोनमेंट एरिया', level: 'low', status: 'हल्का ट्रैफिक', info: 'सुबह यह रूट काफ़ी खाली रहता है।', tips: '💡 सलाह: जल्दी पहुँचने के लिए सबसे अच्छा।' },
+                'dharmapuri': { name: '🚦 धर्मपुरी रोड', level: 'medium', status: 'मध्यम ट्रैफिक', info: 'सुबह सामान्य ट्रैफिक।', tips: '💡 सलाह: ध्यान रखें, कुछ जगह सड़क संकरी है।' }
+            },
+            'late-morning': {
+                'taj-mahal': { name: '🕌 ताजमहल एरिया', level: 'high', status: 'भारी ट्रैफिक', info: 'पर्यटकों की चरम भीड़।', tips: '💡 सलाह: अगर संभव हो तो इस समय टालें।' },
+                'sadar-bazar': { name: '🏪 सदर बाज़ार', level: 'medium', status: 'मध्यम ट्रैफिक', info: 'दुकानें खुल गई हैं।', tips: '💡 सलाह: अगर खरीदारी करनी है तो यह अच्छा समय।' },
+                'idgah': { name: '🛕 इदगाह एरिया', level: 'low', status: 'हल्का ट्रैफिक', info: 'स्कूल का समय ख़त्म हो गया।', tips: '💡 सलाह: यह अच्छा समय है किसी भी जगह जाने के लिए।' },
+                'fatehabad': { name: '🛣️ फतेहाबाद रोड', level: 'medium', status: 'मध्यम ट्रैफिक', info: 'ताजमहल की ओर जाने वाले पर्यटकों की भीड़।', tips: '💡 सलाह: अगर ताजमहल जाना है तो रात को जाएँ।' },
+                'cantonment': { name: '🎖️ कैंटोनमेंट एरिया', level: 'low', status: 'हल्का ट्रैफिक', info: 'शांत क्षेत्र।', tips: '💡 सलाह: शांतिपूर्ण रूट के लिए सबसे अच्छा।' },
+                'dharmapuri': { name: '🚦 धर्मपुरी रोड', level: 'medium', status: 'मध्यम ट्रैफिक', info: 'सामान्य ट्रैफिक।', tips: '💡 सलाह: सावधानीपूर्वक चलें।' }
+            },
+            'noon': {
+                'taj-mahal': { name: '🕌 ताजमहल एरिया', level: 'high', status: 'भारी ट्रैफिक', info: 'दोपहर में भी पर्यटकों की भीड़।', tips: '💡 सलाह: गर्मी भी बहुत होती है।' },
+                'sadar-bazar': { name: '🏪 सदर बाज़ार', level: 'high', status: 'भारी ट्रैफिक', info: 'दोपहर का खरीदारी का peak time।', tips: '💡 सलाह: दोपहर 1-2 PM टालें।' },
+                'idgah': { name: '🛕 इदगाह एरिया', level: 'low', status: 'हल्का ट्रैफिक', info: 'गर्मी के कारण कम लोग बाहर।', tips: '💡 सलाह: दोपहर में सबसे खाली।' },
+                'fatehabad': { name: '🛣️ फतेहाबाद रोड', level: 'high', status: 'भारी ट्रैफिक', info: 'ताजमहल से आने वाली गाड़ियों की भीड़।', tips: '💡 सलाह: पानी लेकर चलें।' },
+                'cantonment': { name: '🎖️ कैंटोनमेंट एरिया', level: 'low', status: 'हल्का ट्रैफिक', info: 'शांत और खाली।', tips: '💡 सलाह: दोपहर में यहाँ से जाएँ।' },
+                'dharmapuri': { name: '🚦 धर्मपुरी रोड', level: 'medium', status: 'मध्यम ट्रैफिक', info: 'दोपहर में सामान्य ट्रैफिक।', tips: '💡 सलाह: धीरे चलें।' }
+            },
+            'afternoon': {
+                'taj-mahal': { name: '🕌 ताजमहल एरिया', level: 'medium', status: 'मध्यम ट्रैफिक', info: 'भीड़ कम होने लगती है।', tips: '💡 सलाह: शाम को जाने का अच्छा समय।' },
+                'sadar-bazar': { name: '🏪 सदर बाज़ार', level: 'medium', status: 'मध्यम ट्रैफिक', info: 'भीड़ कम होती है।', tips: '💡 सलाह: शाम की खरीदारी शुरू।' },
+                'idgah': { name: '🛕 इदगाह एरिया', level: 'low', status: 'हल्का ट्रैफिक', info: 'शांत रहता है।', tips: '💡 सलाह: सबसे अच्छा समय।' },
+                'fatehabad': { name: '🛣️ फतेहाबाद रोड', level: 'medium', status: 'मध्यम ट्रैफिक', info: 'ट्रैफिक कम होता है।', tips: '💡 सलाह: 3-4 PM के बाद अच्छा है।' },
+                'cantonment': { name: '🎖️ कैंटोनमेंट एरिया', level: 'low', status: 'हल्का ट्रैफिक', info: 'सदा शांत।', tips: '💡 सलाह: किसी भी समय जा सकते हैं।' },
+                'dharmapuri': { name: '🚦 धर्मपुरी रोड', level: 'low', status: 'हल्का ट्रैफिक', info: 'बहुत हल्का हो जाता है।', tips: '💡 सलाह: आराम से जा सकते हो।' }
+            },
+            'evening': {
+                'taj-mahal': { name: '🕌 ताजमहल एरिया', level: 'high', status: 'भारी ट्रैफिक', info: 'शाम का सूरज देखने के लिए भीड़।', tips: '💡 सलाह: 5:30 PM से पहले निकलें।' },
+                'sadar-bazar': { name: '🏪 सदर बाज़ार', level: 'high', status: 'भारी ट्रैफिक', info: 'शाम की खरीदारी का peak time।', tips: '💡 सलाह: 6 PM टालें।' },
+                'idgah': { name: '🛕 इदगाह एरिया', level: 'medium', status: 'मध्यम ट्रैफिक', info: 'लोग बाहर आने लगते हैं।', tips: '💡 सलाह: 6:30 के बाद हल्का।' },
+                'fatehabad': { name: '🛣️ फतेहाबाद रोड', level: 'high', status: 'भारी ट्रैफिक', info: 'ताजमहल से लौटते हुए सभी की भीड़।', tips: '💡 सलाह: 5 PM से पहले या 7:30 PM के बाद।' },
+                'cantonment': { name: '🎖️ कैंटोनमेंट एरिया', level: 'medium', status: 'मध्यम ट्रैफिक', info: 'थोड़ा ट्रैफिक बढ़ता है।', tips: '💡 सलाह: Bypass road से जाएँ।' },
+                'dharmapuri': { name: '🚦 धर्मपुरी रोड', level: 'medium', status: 'मध्यम ट्रैफिक', info: 'शाम को सामान्य ट्रैफिक।', tips: '💡 सलाह: धीमी गति में चलें।' }
+            },
+            'night': {
+                'taj-mahal': { name: '🕌 ताजमहल एरिया', level: 'low', status: 'हल्का ट्रैफिक', info: 'रात को काफ़ी खाली।', tips: '💡 सलाह: हेडलाइट जलाएँ।' },
+                'sadar-bazar': { name: '🏪 सदर बाज़ार', level: 'low', status: 'हल्का ट्रैफिक', info: 'दुकानें बंद, खाली।', tips: '💡 सलाह: देर रात एकदम खाली।' },
+                'idgah': { name: '🛕 इदगाह एरिया', level: 'low', status: 'हल्का ट्रैफिक', info: 'शांत क्षेत्र।', tips: '💡 सलाह: सबसे अच्छा रूट।' },
+                'fatehabad': { name: '🛣️ फतेहाबाद रोड', level: 'low', status: 'हल्का ट्रैफिक', info: 'एकद;
+                }
